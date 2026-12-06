@@ -107,11 +107,12 @@ class OekofenLocalClient:
             try:
                 for _ in range(3):  # another client (e.g. the Pellematic integration) may have just asked
                     async with self._session.get(url, timeout=_TIMEOUT) as resp:
-                        resp.raise_for_status()
                         # the controller answers in latin-1 without saying so
                         text = (await resp.read()).decode("latin-1")
-                    if not text.startswith("Wait at least"):
-                        return text
+                        # "Wait at least 2500ms" comes with a 401: check the text before the status
+                        if not text.startswith("Wait at least"):
+                            resp.raise_for_status()
+                            return text
                     await asyncio.sleep(RATE_LIMIT)
             except (aiohttp.ClientError, asyncio.TimeoutError) as err:
                 raise OekofenConnectionError(f"local interface: {type(err).__name__}") from err
