@@ -886,22 +886,7 @@ ${ses ? `<h2>${esc(t.current)}</h2><p>${esc(t.since)} ${new Date(ses.since * 100
         }).join('');
         return `<span class="d${today ? ' today' : ''}">${esc(dayName(d))}</span><div class="bar">${slots}${today ? `<b style="left:${nowMin / 14.4}%"></b>` : ''}</div>`;
       }).join('')}</div>` + (c.active != null && p !== c.active ? '</details>' : '')).join('');  // the other program folded away
-    }).join('') + this._inertia(t.inertia, this._sched.learning);
-  }
-
-  // what the integration learnt of the house (learning.py): its progress until there is enough, then the values
-  _inertia(t, l) {
-    let body;
-    if (!l) body = `<p class="mut">${esc(t.none)}</p>`;
-    else if (l.state !== 'ready') {
-      body = `<p class="mut">${esc(t.learning)}</p><table>${['days', 'nights', 'warmups', 'span'].map((k) =>
-        `<tr${l.progress[k] >= l.needed[k] ? '' : ' class="no"'}><td>${l.progress[k] >= l.needed[k] ? '✓' : '…'}</td><td>${esc(t[k])}</td><td class="v">${l.progress[k]} / ${l.needed[k]}${k === 'span' ? ' °C' : ''}</td></tr>`).join('')}</table>`;
-    } else {
-      const hm = (h) => `${h | 0} h ${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
-      body = `<h3>${esc(t.hoursPerK)}</h3><table>${l.hours_per_k.map(([o, h]) => `<tr><td class="l">${esc(t.outdoor)} ${o} °C</td><td class="v">${hm(h)}</td></tr>`).join('')}</table>`
-        + `<h3>${esc(t.cooling)}</h3><table>${l.cooling.map(([lo, hi, r]) => `<tr><td class="l">${esc(t.gap)} ${lo}–${hi} K</td><td class="v">${r.toFixed(2)} K ${esc(t.perHour)}</td></tr>`).join('')}</table>`;
-    }
-    return `<h2>${esc(t.title)}</h2>${body}`;
+    }).join('');
   }
 
   _hideTip() { const tip = this._q('tip'); if (tip) tip.hidden = true; this._tipKey = null; }
