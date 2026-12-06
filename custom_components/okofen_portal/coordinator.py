@@ -103,8 +103,8 @@ class OekofenCoordinator(DataUpdateCoordinator[dict[str, Reading]]):
 class HybridCoordinator(OekofenCoordinator):
     """The fast variables: the local interface often, the portal for what only it knows.
 
-    If the local interface does not answer, the last values stay; after 3 misses in a row the whole list is read
-    from the portal (its answers are relayed by the controller, so a struggling controller is not loaded more).
+    If the local interface does not answer, the last values stay; after 3 misses in a row the read fails and the
+    retries space out. No portal fallback: the portal reads go through the controller too, they would only load it more.
     If the portal does not answer, the local values go on alone (the portal ones go after 3 tries).
     """
 
@@ -126,9 +126,7 @@ class HybridCoordinator(OekofenCoordinator):
             if self.data is not None and self._local_misses < 3:
                 _LOGGER.debug("Local interface missed (%s), keeping the last values: %s", self._local_misses, err)
                 return self.data
-            _LOGGER.debug("Local interface unavailable, using the portal: %s", err)
-            self._cloud_at = None
-            return await super()._read()
+            raise UpdateFailed(f"Local interface unreachable: {err}") from err
         self._local_misses = 0
         if self._cloud_at is None or now - self._cloud_at >= self._cloud_interval:
             try:
